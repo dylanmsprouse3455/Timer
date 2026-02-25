@@ -1,197 +1,516 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tasks</title>
-
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Adaptive Countdown</title>
 <style>
-:root{
-  --bg:#f4f6fb;
-  --card:rgba(255,255,255,.7);
-  --stroke:rgba(20,20,30,.08);
-  --text:#12131a;
-  --muted:#6b7280;
-  --accent:#7c5cff;
-}
-
-*{box-sizing:border-box;}
-
-body{
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  background:var(--bg);
-  display:flex;
-  justify-content:center;
-  padding:30px 16px;
-}
-
-.container{
-  width:100%;
-  max-width:520px;
-}
-
-.card{
-  background:var(--card);
-  backdrop-filter:blur(20px);
-  border-radius:24px;
-  padding:22px;
-  border:1px solid var(--stroke);
-  box-shadow:0 20px 50px rgba(0,0,0,.08);
-}
-
-h1{
-  margin:0 0 20px;
-  font-size:20px;
-  font-weight:700;
-}
-
-.inputRow{
-  display:flex;
-  gap:10px;
-  margin-bottom:14px;
-}
-
-input{
-  flex:1;
-  padding:12px 14px;
-  border-radius:14px;
-  border:1px solid var(--stroke);
-  font-size:14px;
-}
-
-input:focus{
-  outline:none;
-  border-color:var(--accent);
-}
-
-.segment{
-  display:flex;
-  border-radius:14px;
-  overflow:hidden;
-  border:1px solid var(--stroke);
-  margin-bottom:14px;
-}
-
-.segment button{
-  flex:1;
-  padding:10px;
-  background:white;
-  border:none;
-  font-size:13px;
-  font-weight:600;
-  cursor:pointer;
-}
-
-.segment button.active{
-  background:var(--accent);
-  color:white;
-}
-
-.addBtn{
-  width:100%;
-  padding:12px;
-  border:none;
-  border-radius:14px;
-  background:var(--accent);
-  color:white;
-  font-weight:700;
-  cursor:pointer;
-  margin-bottom:18px;
-}
-
-.addBtn:hover{opacity:.9;}
-
-.empty{
-  text-align:center;
-  color:var(--muted);
-  font-size:14px;
-  padding:30px 10px;
-  border-radius:16px;
-  border:1px dashed var(--stroke);
-  animation:fade 2s ease infinite alternate;
-}
-
-@keyframes fade{
-  from{opacity:.6;}
-  to{opacity:1;}
-}
-
-.task{
-  padding:12px;
-  border-radius:14px;
-  background:white;
-  border:1px solid var(--stroke);
-  margin-bottom:8px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.task small{
-  color:var(--muted);
-}
-</style>
-</head>
-<body>
-
-<div class="container">
-  <div class="card">
-    <h1>Tasks</h1>
-
-    <div class="inputRow">
-      <input id="taskInput" placeholder="Create a task..." />
-    </div>
-
-    <div class="segment">
-      <button class="active" data-priority="Low">Low</button>
-      <button data-priority="Medium">Medium</button>
-      <button data-priority="High">High</button>
-    </div>
-
-    <button class="addBtn" id="addTask">Add Task</button>
-
-    <div id="taskList">
-      <div class="empty">No tasks yet. Add something meaningful.</div>
-    </div>
-
-  </div>
-</div>
-
-<script>
-const input = document.getElementById("taskInput");
-const addBtn = document.getElementById("addTask");
-const list = document.getElementById("taskList");
-const segmentBtns = document.querySelectorAll(".segment button");
-
-let priority = "Low";
-
-segmentBtns.forEach(btn=>{
-  btn.onclick = ()=>{
-    segmentBtns.forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    priority = btn.dataset.priority;
-  };
-});
-
-addBtn.onclick = ()=>{
-  if(!input.value.trim()) return;
-
-  if(list.querySelector(".empty")){
-    list.innerHTML = "";
+  :root{
+    --c1:#ff7ad9;
+    --c2:#35d0ff;
+    --ink:#12131a;
+    --muted:#5d6472;
+    --card:rgba(255,255,255,.72);
+    --stroke:rgba(20,25,35,.10);
+    --shadow:0 28px 70px rgba(0,0,0,.10);
   }
 
-  const div = document.createElement("div");
-  div.className = "task";
-  div.innerHTML = `
-    <span>${input.value}</span>
-    <small>${priority}</small>
-  `;
-  list.appendChild(div);
+  *{box-sizing:border-box}
 
-  input.value = "";
-};
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 600px at 12% 18%, color-mix(in srgb, var(--c1) 35%, transparent), transparent 62%),
+      radial-gradient(900px 600px at 88% 26%, color-mix(in srgb, var(--c2) 30%, transparent), transparent 60%),
+      linear-gradient(180deg, #ffffff, #f4f6fb);
+    overflow:hidden;
+  }
+
+  .wrap{
+    width:min(860px, 94vw);
+    padding:22px;
+  }
+
+  .card{
+    position:relative;
+    border-radius:26px;
+    background:var(--card);
+    border:1px solid var(--stroke);
+    box-shadow:var(--shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding:26px;
+    overflow:hidden;
+  }
+
+  .card:before{
+    content:"";
+    position:absolute;
+    inset:-2px;
+    border-radius:28px;
+    background:linear-gradient(135deg, var(--c1), var(--c2));
+    opacity:.16;
+    filter: blur(22px);
+    z-index:-1;
+  }
+
+  .top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+
+  .title{
+    margin:0;
+    font-size:18px;
+    letter-spacing:.2px;
+    font-weight:800;
+  }
+
+  .sub{
+    margin-top:6px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.35;
+  }
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+    border-radius:999px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.55);
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+    user-select:none;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .unit{
+    position:relative;
+    border-radius:18px;
+    padding:14px 14px 12px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.55);
+    overflow:hidden;
+    transform:translateZ(0);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+
+  .unit:before{
+    content:"";
+    position:absolute;
+    inset:-2px;
+    background:radial-gradient(220px 140px at 25% 20%, color-mix(in srgb, var(--c1) 20%, transparent), transparent 60%);
+    opacity:.9;
+    pointer-events:none;
+  }
+
+  .unit:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 34px rgba(0,0,0,.08);
+  }
+
+  .num{
+    font-size:38px;
+    font-weight:900;
+    letter-spacing:.4px;
+    line-height:1;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .label{
+    margin-top:8px;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .pulse{
+    animation:pulse .22s ease;
+  }
+
+  @keyframes pulse{
+    0%{transform:scale(.92)}
+    55%{transform:scale(1.12)}
+    100%{transform:scale(1)}
+  }
+
+  .progressWrap{
+    margin-top:16px;
+    border-radius:999px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.55);
+    overflow:hidden;
+    height:14px;
+  }
+
+  .bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--c1), var(--c2));
+    transition:width .45s ease;
+  }
+
+  .row{
+    margin-top:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .message{
+    font-weight:750;
+    font-size:14px;
+    min-height:20px;
+  }
+
+  .meta{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.35;
+  }
+
+  .btns{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+
+  button{
+    appearance:none;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.62);
+    padding:11px 12px;
+    border-radius:14px;
+    font-weight:800;
+    color:var(--ink);
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:transform .12s ease, background .12s ease;
+  }
+
+  button:hover{ background:rgba(255,255,255,.78); }
+  button:active{ transform:scale(.98); }
+
+  .primary{
+    background:linear-gradient(90deg, color-mix(in srgb, var(--c1) 70%, #fff), color-mix(in srgb, var(--c2) 70%, #fff));
+    border-color:rgba(20,25,35,.12);
+  }
+
+  .primary:hover{
+    background:linear-gradient(90deg, color-mix(in srgb, var(--c1) 80%, #fff), color-mix(in srgb, var(--c2) 80%, #fff));
+  }
+
+  .ripple{
+    position:absolute;
+    width:14px;
+    height:14px;
+    border-radius:999px;
+    background:rgba(0,0,0,.10);
+    transform:translate(-50%,-50%) scale(0);
+    animation:rip .55s ease;
+    pointer-events:none;
+  }
+
+  @keyframes rip{
+    to{ transform:translate(-50%,-50%) scale(18); opacity:0; }
+  }
+
+  @media(max-width:640px){
+    .grid{ grid-template-columns:repeat(2,1fr); }
+    .num{ font-size:34px; }
+  }
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="top">
+        <div>
+          <h1 class="title">Countdown to Feb 28 • 4:00 PM</h1>
+          <div class="sub" id="targetText">Loading…</div>
+        </div>
+        <div class="pill" id="nowPill">Now: --:--:--</div>
+      </div>
+
+      <div class="grid" aria-label="Countdown values">
+        <div class="unit"><div class="num" id="d">0</div><div class="label">Days</div></div>
+        <div class="unit"><div class="num" id="h">00</div><div class="label">Hours</div></div>
+        <div class="unit"><div class="num" id="m">00</div><div class="label">Minutes</div></div>
+        <div class="unit"><div class="num" id="s">00</div><div class="label">Seconds</div></div>
+      </div>
+
+      <div class="progressWrap" aria-label="Progress toward target">
+        <div class="bar" id="bar"></div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="message" id="message">Loading…</div>
+          <div class="meta" id="meta">Loading…</div>
+        </div>
+        <div class="pill" id="checkinPill">Last check-in: —</div>
+      </div>
+
+      <div class="btns">
+        <button class="primary" id="checkinBtn" type="button">Check In</button>
+        <button id="copyBtn" type="button">Copy remaining</button>
+        <button id="resetBtn" type="button">Reset data</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Target in America/New_York (Feb is -05:00)
+  const BASE_TARGET_ISO = "2026-02-28T16:00:00-05:00";
+  const baseTarget = new Date(BASE_TARGET_ISO);
+
+  // Progress "start" anchor (so the bar feels right).
+  // Set this to when you began the countdown system.
+  const START_ANCHOR_ISO = "2026-02-24T00:00:00-05:00";
+  const startAnchor = new Date(START_ANCHOR_ISO);
+
+  const CHECKIN_WINDOW_MS = 8 * 60 * 60 * 1000;
+
+  // Storage keys
+  const K = {
+    penaltyDays: "ac_penaltyDays",
+    lastCheckIn: "ac_lastCheckIn",
+  };
+
+  // State
+  let penaltyDays = Number(localStorage.getItem(K.penaltyDays)) || 0;
+  let lastCheckIn = Number(localStorage.getItem(K.lastCheckIn)) || Date.now();
+
+  let tapCount = 0;
+  let tapTimer = null;
+  let rewindOffsetMs = 0; // negative = show earlier for a moment
+
+  const ids = ["d","h","m","s"];
+  let lastVals = { d:null, h:null, m:null, s:null };
+
+  const el = (id) => document.getElementById(id);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const clamp = (n,a,b) => Math.max(a, Math.min(b, n));
+
+  function formatLocal(dt){
+    return dt.toLocaleString([], {
+      weekday:"short",
+      year:"numeric",
+      month:"short",
+      day:"2-digit",
+      hour:"numeric",
+      minute:"2-digit"
+    });
+  }
+
+  function formatTime(dt){
+    return dt.toLocaleTimeString([], { hour:"numeric", minute:"2-digit", second:"2-digit" });
+  }
+
+  // Messages change by remaining DAYS (closer = more intense)
+  function messageForDaysLeft(daysLeft){
+    if(daysLeft >= 7) return "Plenty of runway. Stay steady.";
+    if(daysLeft >= 5) return "You’re in the zone where momentum matters.";
+    if(daysLeft >= 3) return "This is the turn. Keep it clean.";
+    if(daysLeft >= 2) return "You can feel it now. Don’t drift.";
+    if(daysLeft >= 1) return "Tomorrow energy. Lock in.";
+    if(daysLeft >= 0) return "Today. Don’t waste the hours.";
+    return "It’s time.";
+  }
+
+  // Apply penalty once per missed check-in window, not every frame
+  function applyMissedWindows(nowMs){
+    if(!lastCheckIn) return;
+
+    const elapsed = nowMs - lastCheckIn;
+    if(elapsed <= CHECKIN_WINDOW_MS) return;
+
+    const windowsMissed = Math.floor(elapsed / CHECKIN_WINDOW_MS);
+    if(windowsMissed > 0){
+      penaltyDays += windowsMissed;
+      lastCheckIn = nowMs; // reset the window from now so it doesn't stack infinitely
+      localStorage.setItem(K.penaltyDays, String(penaltyDays));
+      localStorage.setItem(K.lastCheckIn, String(lastCheckIn));
+    }
+  }
+
+  function updateColors(progress01){
+    // progress01: 0 at startAnchor, 1 at target
+    // Bright -> darker as progress increases
+    const t = clamp(progress01, 0, 1);
+
+    // Hue drift + lightness drop (softly)
+    const hue1 = 315 - (t * 190);
+    const hue2 = 190 - (t * 120);
+
+    const light = 68 - (t * 26); // darken
+    const sat = 88 - (t * 18);
+
+    document.documentElement.style.setProperty("--c1", `hsl(${hue1} ${sat}% ${light}%)`);
+    document.documentElement.style.setProperty("--c2", `hsl(${hue2} ${sat}% ${light}%)`);
+  }
+
+  function animateDigit(id, valueStr){
+    const node = el(id);
+    if(node.textContent !== valueStr){
+      node.textContent = valueStr;
+      node.classList.remove("pulse");
+      void node.offsetWidth;
+      node.classList.add("pulse");
+    }
+  }
+
+  function update(){
+    const now = new Date();
+    const nowMs = now.getTime();
+
+    applyMissedWindows(nowMs);
+
+    const target = new Date(baseTarget.getTime() + penaltyDays * 86400000);
+
+    // Smoothly decay rewind back to zero (so it snaps back to real time)
+    rewindOffsetMs *= 0.86;
+
+    const diffMs = (target.getTime() - nowMs) + rewindOffsetMs;
+    const remainingSec = Math.max(0, Math.floor(diffMs / 1000));
+
+    const days = Math.floor(remainingSec / 86400);
+    const hrs  = Math.floor((remainingSec % 86400) / 3600);
+    const mins = Math.floor((remainingSec % 3600) / 60);
+    const secs = remainingSec % 60;
+
+    // Show time
+    animateDigit("d", String(days));
+    animateDigit("h", pad2(hrs));
+    animateDigit("m", pad2(mins));
+    animateDigit("s", pad2(secs));
+
+    el("nowPill").textContent = "Now: " + formatTime(now);
+
+    // Progress (startAnchor -> target)
+    const totalSpan = Math.max(1, target.getTime() - startAnchor.getTime());
+    const progressed = clamp(nowMs - startAnchor.getTime(), 0, totalSpan);
+    const progress01 = progressed / totalSpan;
+    el("bar").style.width = (progress01 * 100).toFixed(2) + "%";
+
+    updateColors(progress01);
+
+    // Messaging
+    el("message").textContent = messageForDaysLeft(days);
+    const nextDue = new Date(lastCheckIn + CHECKIN_WINDOW_MS);
+
+    el("checkinPill").textContent = "Last check-in: " + formatLocal(new Date(lastCheckIn));
+    el("meta").textContent =
+      "Next check-in due: " + formatLocal(nextDue) +
+      " • Penalty days: " + penaltyDays +
+      " • Target (with penalty): " + formatLocal(target);
+
+    el("targetText").textContent =
+      "Target: " + formatLocal(target) + " (America/New_York)";
+
+    // If it hits zero, just hold it there (no confetti in this version yet)
+    // We can add a cinematic end sequence next.
+  }
+
+  // Buttons
+  function addRipple(btn, e){
+    const r = document.createElement("span");
+    r.className = "ripple";
+    const rect = btn.getBoundingClientRect();
+    r.style.left = (e.clientX - rect.left) + "px";
+    r.style.top  = (e.clientY - rect.top) + "px";
+    btn.appendChild(r);
+    setTimeout(()=>r.remove(), 560);
+  }
+
+  document.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click", (e)=>addRipple(btn,e));
+  });
+
+  el("checkinBtn").addEventListener("click", ()=>{
+    lastCheckIn = Date.now();
+    localStorage.setItem(K.lastCheckIn, String(lastCheckIn));
+    update();
+  });
+
+  el("copyBtn").addEventListener("click", async ()=>{
+    const text = `Remaining: ${el("d").textContent}d ${el("h").textContent}h ${el("m").textContent}m ${el("s").textContent}s | Penalty: ${penaltyDays} day(s) | Last check-in: ${formatLocal(new Date(lastCheckIn))}`;
+    try{
+      await navigator.clipboard.writeText(text);
+      el("copyBtn").textContent = "Copied";
+      setTimeout(()=>el("copyBtn").textContent = "Copy remaining", 900);
+    }catch{
+      el("copyBtn").textContent = "Copy failed";
+      setTimeout(()=>el("copyBtn").textContent = "Copy remaining", 900);
+    }
+  });
+
+  el("resetBtn").addEventListener("click", ()=>{
+    localStorage.removeItem(K.penaltyDays);
+    localStorage.removeItem(K.lastCheckIn);
+    penaltyDays = 0;
+    lastCheckIn = Date.now();
+    localStorage.setItem(K.lastCheckIn, String(lastCheckIn));
+    update();
+  });
+
+  // 4 taps on the countdown area rewinds by 3 seconds (temporary)
+  const tapTarget = el("d").parentElement.parentElement; // the grid container
+  tapTarget.addEventListener("click", ()=>{
+    tapCount++;
+    if(tapTimer) clearTimeout(tapTimer);
+
+    if(tapCount >= 4){
+      rewindOffsetMs -= 3000;
+      tapCount = 0;
+      return;
+    }
+
+    tapTimer = setTimeout(()=>{ tapCount = 0; }, 550);
+  });
+
+  // Soft tilt on mouse move (desktop)
+  const card = el("card");
+  window.addEventListener("mousemove", (e)=>{
+    const cx = window.innerWidth/2;
+    const cy = window.innerHeight/2;
+    const dx = (e.clientX - cx) / cx;
+    const dy = (e.clientY - cy) / cy;
+    const ry = dx * 4;
+    const rx = -dy * 4;
+    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  window.addEventListener("mouseleave", ()=>{ card.style.transform = "none"; });
+
+  // Run
+  update();
+  setInterval(update, 250);
 </script>
-
 </body>
 </html>
